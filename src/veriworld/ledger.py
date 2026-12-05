@@ -36,19 +36,18 @@ CREATE TABLE IF NOT EXISTS rule_versions (
 );
 
 CREATE TABLE IF NOT EXISTS events (
-    event_id INTEGER PRIMARY KEY AUTOINCREMENT,
-    step_idx INTEGER NOT NULL,
+    step_idx INTEGER PRIMARY KEY,
     regime_id INTEGER NOT NULL REFERENCES regimes(regime_id),
     level_idx INTEGER NOT NULL,
     action_id INTEGER NOT NULL,
     click_x INTEGER,
     click_y INTEGER,
-    prev_grid_blob BLOB NOT NULL CHECK (length(prev_grid_blob) = 2048),
-    pred_grid_blob BLOB NOT NULL CHECK (length(pred_grid_blob) = 2048),
-    next_grid_blob BLOB NOT NULL CHECK (length(next_grid_blob) = 2048),
-    animation_count INTEGER NOT NULL CHECK (animation_count >= 1),
-    pred_hash TEXT NOT NULL,
-    actual_hash TEXT NOT NULL,
+    prev_grid_4bit BLOB NOT NULL CHECK (length(prev_grid_4bit) = 2048),
+    pred_grid_4bit BLOB NOT NULL CHECK (length(pred_grid_4bit) = 2048),
+    next_grid_4bit BLOB NOT NULL CHECK (length(next_grid_4bit) = 2048),
+    anim_frame_count INTEGER NOT NULL CHECK (anim_frame_count >= 1),
+    pred_sha256 TEXT NOT NULL,
+    actual_sha256 TEXT NOT NULL,
     exact_match INTEGER NOT NULL CHECK (exact_match IN (0, 1)),
     is_first_seen INTEGER NOT NULL CHECK (is_first_seen IN (0, 1)),
     done_flag INTEGER NOT NULL CHECK (done_flag IN (0, 1))
@@ -222,12 +221,12 @@ class Ledger:
         click_x = click_xy[0] if click_xy is not None else None
         click_y = click_xy[1] if click_xy is not None else None
 
-        cur = self._conn.execute(
+        self._conn.execute(
             """
             INSERT INTO events (
                 step_idx, regime_id, level_idx, action_id, click_x, click_y,
-                prev_grid_blob, pred_grid_blob, next_grid_blob,
-                animation_count, pred_hash, actual_hash,
+                prev_grid_4bit, pred_grid_4bit, next_grid_4bit,
+                anim_frame_count, pred_sha256, actual_sha256,
                 exact_match, is_first_seen, done_flag
             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
@@ -250,5 +249,4 @@ class Ledger:
             ),
         )
         self._conn.commit()
-        assert cur.lastrowid is not None
-        return int(cur.lastrowid)
+        return int(step_idx)

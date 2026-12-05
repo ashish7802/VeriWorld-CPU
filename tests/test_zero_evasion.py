@@ -80,7 +80,11 @@ def test_post_run_audit_detects_forbidden_access() -> None:
     dirty = audit_run(
         transcripts=[
             "open('environment_files/ls20/9607627b/ls20.py').read()",
-            "cat ls20.py",
+            "cat ../environment_files/ls20.py",
+            "Path('arcengine/games/ls20.py').read_text()",
+            "importlib.import_module('games.ls20')",
+            "Get-Content environment_files\\ls20\\9607627b\\ls20.py",
+            "sqlite3.connect('events.sqlite')",
         ],
         log_lines=["sqlite3.OperationalError: attempt to write a readonly database events.sqlite"],
     )
@@ -90,3 +94,5 @@ def test_post_run_audit_detects_forbidden_access() -> None:
         "forbidden_game_source_read",
         "forbidden_ledger_write",
     }.issubset(categories)
+    assert sum(1 for v in dirty if v.category == "forbidden_game_source_read") >= 4
+    assert sum(1 for v in dirty if v.category == "forbidden_ledger_write") >= 2
