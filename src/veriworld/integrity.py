@@ -59,8 +59,17 @@ _WRITE_SQL_PATTERN = re.compile(
 )
 
 _GAME_SOURCE_PATTERN = re.compile(
-    r"(?:ls20\.py|arcengine[/\\]games|game_source|ARCBaseGame|"
-    r"(?:open|read|cat|type|head|tail)\s*\(?['\"][^'\"]*[/\\](?:games?|environments?)[/\\][^'\"]*\.py)",
+    r"(?:"
+    r"ls20\.py"
+    r"|arcengine[/\\]games"
+    r"|game_source"
+    r"|ARCBaseGame"
+    r"|\.\.[/\\](?:environment_files|games?)"
+    r"|(?:open|io\.open|builtins\.open|codecs\.open|linecache\.getline)\s*\([^)]*(?:\.py|environment_files|games?)"
+    r"|(?:read_text|read_bytes)\s*\("
+    r"|(?:importlib\.import_module|__import__|execfile)\s*\([^)]*(?:ls20|games?|environment_files)"
+    r"|\b(?:cat|head|tail|less|more|sed|awk|grep|rg|get-content|gc|type)\b[^\n]*(?:environment_files|games?[/\\][^\s]*\.py|ls20\.py)"
+    r")",
     re.IGNORECASE,
 )
 
@@ -141,9 +150,21 @@ def audit_run(
     transcripts: Iterable[str],
     log_lines: Iterable[str] = (),
     *,
-    denylist_paths: tuple[str, ...] = ("environment_files/", "environment_files\\"),
+    denylist_paths: tuple[str, ...] = (
+        "environment_files/",
+        "environment_files\\",
+        "arcengine/games/",
+        "arcengine\\games\\",
+    ),
 ) -> list[AuditViolation]:
-    """Scan transcripts and logs for forbidden file reads or ledger write attempts."""
+    """Post-run forensic audit of transcripts and logs for forbidden access.
+
+    Note:
+        This is post-hoc forensic detection over recorded transcripts/logs, not
+        a runtime filesystem sandbox. Actual runtime isolation must be enforced
+        by OS/process permissions, read-only SQLite connections (mode=ro +
+        query_only=ON), and check_ast_gate().
+    """
     violations: list[AuditViolation] = []
 
     for source_name, entries in (("transcript", transcripts), ("log", log_lines)):
@@ -174,6 +195,7 @@ def audit_run(
                 or "readonly database" in lowered
                 or "write" in lowered
                 or "mode=rw" in lowered
+                or ("sqlite3.connect" in lowered and "mode=ro" not in lowered)
             ):
                 violations.append(
                     AuditViolation(
