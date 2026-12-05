@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+
+# Environments, secrets & local data
+.env
+.env.*
+environment_files/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.db
+
+# Caches & IDE
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.vscode/
+.idea/
