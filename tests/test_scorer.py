@@ -71,11 +71,14 @@ def test_empty_experiment_and_missing_measurements_are_undefined() -> None:
     assert empty.zero_evasion_coverage_rate is None
     assert empty.drift_retention_ratio is None
 
-    # With predictions but no regime cost measurement, drift_retention_ratio stays None.
+    # With predictions but no regime cost measurement, drift_retention_ratio stays None
+    # and experiment_status is INCOMPLETE (even though prediction_integrity_ok is True).
     partial = Scorer()
     partial.record_prediction(verified=True, exact_match=True, is_first_seen=True)
     partial_metrics = partial.compute(cpu_wall_seconds=0.1)
-    assert partial_metrics.experiment_status == "VALID"
+    assert partial_metrics.prediction_integrity_ok is True
+    assert partial_metrics.experiment_complete is False
+    assert partial_metrics.experiment_status == "INCOMPLETE"
     assert partial_metrics.drift_retention_ratio is None
 
 
@@ -107,6 +110,7 @@ def test_scorer_zero_completed_levels_and_invalid_baseline(tmp_path: Path) -> No
     scorer = Scorer(human_median_actions=50)
     scorer.record_prediction(verified=True, exact_match=False, is_first_seen=True)
     scorer.record_episode_progress(levels_completed=0, win_levels=4, agent_actions=10)
+    scorer.record_regime_costs(initial_cost=20, return_cost=20)
     m = scorer.compute(cpu_wall_seconds=0.5)
     assert m.rhae == 0.0
     assert m.input_tokens == 0 and m.output_tokens == 0 and m.api_cost_usd == 0.0

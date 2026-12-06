@@ -86,7 +86,7 @@ def test_six_metrics_completeness_cases() -> None:
     assert empty.drift_retention_ratio is None
     assert empty.rhae is None
 
-    # 2. One transition (first-seen, valid, mismatch) + no replay predictions
+    # 2. One transition (first-seen, valid, mismatch) + no replay/RHAE/drift -> INCOMPLETE
     one = Scorer()
     one.record_prediction(verified=True, exact_match=False, is_first_seen=True)
     m_one = one.compute(cpu_wall_seconds=0.2)
@@ -94,7 +94,9 @@ def test_six_metrics_completeness_cases() -> None:
     assert m_one.historical_replay_acc is None
     assert m_one.zero_evasion_coverage_rate == 1.0
     assert m_one.drift_retention_ratio is None
-    assert m_one.experiment_status == "VALID"
+    assert m_one.prediction_integrity_ok is True
+    assert m_one.experiment_complete is False
+    assert m_one.experiment_status == "INCOMPLETE"
 
     # 3. Replay-only predictions -> replay does NOT count as off-log generalization
     replay_only = Scorer()
@@ -118,7 +120,7 @@ def test_six_metrics_completeness_cases() -> None:
     with pytest.raises(ValueError):
         Scorer().record_regime_costs(initial_cost=10, return_cost=-1)
 
-    api_scorer = Scorer()
+    api_scorer = Scorer(phase1_disallow_llm=False)
     api_scorer.record_prediction(verified=True, exact_match=True, is_first_seen=True)
     api_scorer.record_api_usage(input_tokens=120, output_tokens=45, api_cost_usd=0.001)
     m_api = api_scorer.compute(cpu_wall_seconds=0.3)

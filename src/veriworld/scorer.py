@@ -30,7 +30,7 @@ def compute_level_rhae(
 
 @dataclass(frozen=True, slots=True)
 class ExperimentMetrics:
-    """All six mandatory VeriWorld-CPU experiment metrics plus replay separation."""
+    """All six mandatory VeriWorld-CPU experiment metrics plus validity separation."""
 
     # 1. Official ARC-AGI-3 RHAE (squared ratio, 1.15 cap, 5x human median budget cap)
     rhae: float | None
@@ -40,7 +40,7 @@ class ExperimentMetrics:
     historical_replay_acc: float | None
     # 3. First-Goal Hypothesis Accuracy
     first_goal_hypothesis_acc: float | None
-    # 4. Zero-Evasion Coverage Rate (None when no predictions; 1.0 required for validity)
+    # 4. Zero-Evasion Coverage Rate (None when no predictions; 1.0 required for integrity)
     zero_evasion_coverage_rate: float | None
     # 5. Drift Retention Ratio (None when initial/return regime costs are missing)
     drift_retention_ratio: float | None
@@ -49,7 +49,13 @@ class ExperimentMetrics:
     output_tokens: int
     api_cost_usd: float
     cpu_wall_seconds: float
-    # Explicit validity and status ("UNDEFINED" | "INVALID" | "VALID")
+    # Separated validity dimensions:
+    # - prediction_integrity_ok: 100% Zero-Evasion coverage, clean audit, no forbidden Phase 1 LLM
+    # - experiment_complete: all required experiment metrics are defined
+    # - integrity_valid: alias of prediction_integrity_ok
+    # - experiment_status: "UNDEFINED" | "INCOMPLETE" | "INVALID" | "VALID"
+    prediction_integrity_ok: bool
+    experiment_complete: bool
     integrity_valid: bool
     experiment_status: str
 
@@ -57,10 +63,16 @@ class ExperimentMetrics:
 class Scorer:
     """Accumulates transition, goal, regime-cost, and resource metrics for a run."""
 
-    def __init__(self, *, human_median_actions: int = 100) -> None:
+    def __init__(
+        self,
+        *,
+        human_median_actions: int = 100,
+        phase1_disallow_llm: bool = True,
+    ) -> None:
         if human_median_actions <= 0:
             raise ValueError("human_median_actions must be positive.")
         self.human_median_actions = human_median_actions
+        self.phase1_disallow_llm = phase1_disallow_llm
         self.action_budget_cap = RHAE_ACTION_BUDGET_MULTIPLIER * human_median_actions
         self._start_time = time.perf_counter()
 
@@ -74,7 +86,7 @@ class Scorer:
 
         self._cleared_levels = 0
         self._first_goal_correct = 0
-        self._level_rhae_scores: list[float] = []
+        self._level_rhae_by_idx: dict[int, float] = {}
 
         self._initial_regime_cost: int | None = None
         self._return_regime_cost: int | None = None
@@ -114,25 +126,31 @@ class Scorer:
         self,
         *,
         first_hypothesis_correct: bool,
+        level_idx: int | None = None,
         human_baseline_actions: int | None = None,
         agent_actions: int | None = None,
     ) -> None:
-        """Record a cleared level, goal hypothesis outcome, and optional per-level RHAE."""
+        """Record a cleared level by explicit 1-based level_idx, goal outcome, and RHAE."""
         self._cleared_levels += 1
         if first_hypothesis_correct:
             self._first_goal_correct += 1
         if agent_actions is not None:
+            idx = level_idx if level_idx is not None else self._cleared_levels
+            if idx <= 0:
+                raise ValueError(f"level_idx must be >= 1, got {idx}.")
+            if self._win_levels is not None and idx > self._win_levels:
+                raise ValueError(f"level_idx {idx} exceeds win_levels {self._win_levels}.")
+            if idx in self._level_rhae_by_idx:
+                raise ValueError(f"Duplicate level_idx {idx} recorded.")
             baseline = (
                 human_baseline_actions
                 if human_baseline_actions is not None
                 else self.human_median_actions
             )
-            self._level_rhae_scores.append(
-                compute_level_rhae(
-                    human_baseline_actions=baseline,
-                    agent_actions=agent_actions,
-                    cleared=True,
-                )
+            self._level_rhae_by_idx[idx] = compute_level_rhae(
+                human_baseline_actions=baseline,
+                agent_actions=agent_actions,
+                cleared=True,
             )
 
     def record_regime_costs(self, *, initial_cost: int, return_cost: int) -> None:
@@ -152,6 +170,8 @@ class Scorer:
             raise ValueError("levels_completed must be non-negative.")
         if agent_actions < 0:
             raise ValueError("agent_actions must be non-negative.")
+        if self._level_rhae_by_idx and max(self._level_rhae_by_idx) > win_levels:
+            raise ValueError("Recorded level_idx exceeds win_levels.")
         self._levels_completed = levels_completed
         self._win_levels = win_levels
         self._agent_actions = agent_actions
@@ -159,7 +179,9 @@ class Scorer:
     def record_api_usage(
         self, *, input_tokens: int, output_tokens: int, api_cost_usd: float
     ) -> None:
-        """Record LLM token usage and spend (expected 0 in Phase 1)."""
+        """Record LLM token usage and spend (must remain 0 in Phase 1)."""
+        if input_tokens < 0 or output_tokens < 0 or api_cost_usd < 0.0:
+            raise ValueError("API usage metrics must be non-negative.")
         self._input_tokens += input_tokens
         self._output_tokens += output_tokens
         self._api_cost_usd += api_cost_usd
@@ -169,24 +191,31 @@ class Scorer:
         self._audit_violations.extend(violations)
 
     def _compute_rhae(self) -> float | None:
-        if self._win_levels is None:
-            if not self._level_rhae_scores:
-                return None
-            n = len(self._level_rhae_scores)
-            denom = n * (n + 1) / 2
-            return sum((idx + 1) * s for idx, s in enumerate(self._level_rhae_scores)) / denom
+        if (
+            self._win_levels is None
+            or self._levels_completed is None
+            or self._agent_actions is None
+        ):
+            return None
 
         n = self._win_levels
         denom = n * (n + 1) / 2
 
-        if self._level_rhae_scores:
-            weighted_sum = sum((idx + 1) * s for idx, s in enumerate(self._level_rhae_scores[:n]))
-            return weighted_sum / denom
-
-        if self._levels_completed is None or self._agent_actions is None:
-            return None
-        if self._levels_completed <= 0:
+        if self._levels_completed == 0:
+            if self._level_rhae_by_idx:
+                return None
             return 0.0
+
+        if self._level_rhae_by_idx:
+            # If per-level scores exist for only a subset of completed levels, RHAE is undefined.
+            if len(self._level_rhae_by_idx) < self._levels_completed:
+                return None
+            weighted_sum = sum(
+                level_idx * score
+                for level_idx, score in self._level_rhae_by_idx.items()
+                if level_idx <= n
+            )
+            return weighted_sum / denom
 
         level_score = compute_level_rhae(
             human_baseline_actions=self.human_median_actions,
@@ -198,7 +227,7 @@ class Scorer:
         return weighted_sum / denom
 
     def compute(self, *, cpu_wall_seconds: float | None = None) -> ExperimentMetrics:
-        """Compute all six mandatory metrics and explicit experiment validity."""
+        """Compute all six mandatory metrics and separated validity dimensions."""
         wall = (
             cpu_wall_seconds
             if cpu_wall_seconds is not None
@@ -226,15 +255,27 @@ class Scorer:
             else None
         )
 
+        llm_used = self._input_tokens > 0 or self._output_tokens > 0 or self._api_cost_usd > 0.0
+        llm_violation = self.phase1_disallow_llm and llm_used
+
         if self._total_predictions == 0:
-            integrity_valid = False
+            prediction_integrity_ok = False
+            experiment_complete = False
             experiment_status = "UNDEFINED"
-        elif coverage == 1.0 and len(self._audit_violations) == 0:
-            integrity_valid = True
-            experiment_status = "VALID"
-        else:
-            integrity_valid = False
+        elif coverage != 1.0 or len(self._audit_violations) > 0 or llm_violation:
+            prediction_integrity_ok = False
+            experiment_complete = False
             experiment_status = "INVALID"
+        else:
+            prediction_integrity_ok = True
+            has_goal_if_cleared = first_goal_acc is not None if self._cleared_levels > 0 else True
+            experiment_complete = (
+                rhae is not None
+                and off_log_acc is not None
+                and drift_ratio is not None
+                and has_goal_if_cleared
+            )
+            experiment_status = "VALID" if experiment_complete else "INCOMPLETE"
 
         return ExperimentMetrics(
             rhae=rhae,
@@ -247,7 +288,9 @@ class Scorer:
             output_tokens=self._output_tokens,
             api_cost_usd=self._api_cost_usd,
             cpu_wall_seconds=wall,
-            integrity_valid=integrity_valid,
+            prediction_integrity_ok=prediction_integrity_ok,
+            experiment_complete=experiment_complete,
+            integrity_valid=prediction_integrity_ok,
             experiment_status=experiment_status,
         )
 
