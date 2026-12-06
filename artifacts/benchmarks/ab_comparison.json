@@ -1,0 +1,50 @@
+{
+  "validate_us": {
+    "baseline_ebaf62c": 16.08,
+    "optimized": 8.46,
+    "abs_diff": -7.62,
+    "pct_diff": -47.39
+  },
+  "pack_us": {
+    "baseline_ebaf62c": 68.95,
+    "optimized": 57.02,
+    "abs_diff": -11.93,
+    "pct_diff": -17.3
+  },
+  "hash_us": {
+    "baseline_ebaf62c": 102.85,
+    "optimized": 82.39,
+    "abs_diff": -20.46,
+    "pct_diff": -19.89
+  },
+  "coerce_us": {
+    "baseline_ebaf62c": 21.92,
+    "optimized": 35.38,
+    "abs_diff": 13.46,
+    "pct_diff": 61.41
+  },
+  "bridge_no_ledger_fps": {
+    "baseline_ebaf62c": 258.61,
+    "optimized": 317.23,
+    "abs_diff": 58.62,
+    "pct_diff": 22.67
+  },
+  "bridge_no_ledger_ms": {
+    "baseline_ebaf62c": 3.867,
+    "optimized": 3.152,
+    "abs_diff": -0.715,
+    "pct_diff": -18.49
+  },
+  "bridge_with_ledger_fps": {
+    "baseline_ebaf62c": 117.34,
+    "optimized": 108.52,
+    "abs_diff": -8.82,
+    "pct_diff": -7.52
+  },
+  "bridge_with_ledger_ms": {
+    "baseline_ebaf62c": 8.523,
+    "optimized": 9.215,
+    "abs_diff": 0.692,
+    "pct_diff": 8.12
+  }
+}

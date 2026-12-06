@@ -33,6 +33,13 @@ class StepRecord:
     actual_hash: str | None = None
 
 
+def _readonly_snapshot(grid: np.ndarray) -> np.ndarray:
+    """Return an isolated read-only copy so caller mutations cannot corrupt internal state."""
+    snap = grid.copy()
+    snap.setflags(write=False)
+    return snap
+
+
 def _coerce_frame_uint8(frame: Any) -> np.ndarray:
     """Convert an engine frame (e.g. int8 64x64) to validated uint8 64x64."""
     arr = np.asarray(frame)
@@ -133,8 +140,8 @@ class EngineBridge:
             self._step_idx = 0
             self._has_reset = True
         self._episode_idx += 1
-        self._current_grid = settled
-        actual_hash = hash_grid_validated(settled)
+        self._current_grid = _readonly_snapshot(settled)
+        actual_hash = hash_grid_validated(self._current_grid)
         self._current_grid_hash = actual_hash
         self._available_actions = [int(a) for a in obs.available_actions]
         state_name = obs.state.name if hasattr(obs.state, "name") else str(obs.state)
@@ -195,12 +202,12 @@ class EngineBridge:
         frames = _extract_frames(obs)
         settled = frames[-1]
         self._step_idx += 1
-        self._current_grid = settled
+        self._current_grid = _readonly_snapshot(settled)
         self._available_actions = [int(a) for a in obs.available_actions]
         state_name = obs.state.name if hasattr(obs.state, "name") else str(obs.state)
 
         pred_hash = hash_grid_validated(validated_pred)
-        actual_hash = hash_grid_validated(settled)
+        actual_hash = hash_grid_validated(self._current_grid)
         self._current_grid_hash = actual_hash
         exact_match = pred_hash == actual_hash
 

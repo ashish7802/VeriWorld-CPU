@@ -1,0 +1,114 @@
+{
+  "timestamp_utc": "2026-12-06T07:28:23.192692+00:00",
+  "game_id": "ls20",
+  "mode": "equivalent_action",
+  "controlled_action_cycle": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "target_fps": 1500.0,
+  "gate_status": "FAIL",
+  "environment": {
+    "python_version": "3.12.10",
+    "os": "Windows-11-10.0.26300-SP0",
+    "machine": "AMD64",
+    "processor": "Intel64 Family 6 Model 142 Stepping 12, GenuineIntel",
+    "cpu_count": 8,
+    "packages": {
+      "arc-agi": "0.9.10",
+      "arcengine": "0.9.3",
+      "numpy": "2.5.5"
+    }
+  },
+  "results": {
+    "raw_arcengine": {
+      "complete": true,
+      "warmup_steps": 100,
+      "windows": 10,
+      "total_steps": 3000,
+      "total_elapsed_seconds": 11.185491,
+      "init_seconds": 0.118573,
+      "reset_count": 23,
+      "terminal_state_count": 23,
+      "median_fps": 271.84,
+      "mean_fps": 274.51,
+      "stdev_fps": 43.23,
+      "p10_fps": 227.8,
+      "p90_fps": 327.21,
+      "min_fps": 201.99,
+      "max_fps": 337.11,
+      "window_fps": [
+        201.99,
+        269.35,
+        230.66,
+        337.11,
+        320.34,
+        274.33,
+        277.86,
+        326.11,
+        258.47,
+        248.85
+      ]
+    },
+    "arcade_wrapper": {
+      "complete": true,
+      "warmup_steps": 100,
+      "windows": 10,
+      "total_steps": 3000,
+      "total_elapsed_seconds": 11.975505,
+      "init_seconds": 0.425547,
+      "reset_count": 23,
+      "terminal_state_count": 23,
+      "median_fps": 257.73,
+      "mean_fps": 257.96,
+      "stdev_fps": 46.32,
+      "p10_fps": 201.29,
+      "p90_fps": 308.0,
+      "min_fps": 199.4,
+      "max_fps": 332.24,
+      "window_fps": [
+        220.37,
+        295.68,
+        201.5,
+        283.59,
+        272.32,
+        305.31,
+        226.04,
+        199.4,
+        332.24,
+        243.14
+      ]
+    },
+    "engine_bridge": {
+      "complete": true,
+      "warmup_steps": 100,
+      "windows": 10,
+      "total_steps": 3000,
+      "total_elapsed_seconds": 13.586687,
+      "init_seconds": 0.108458,
+      "reset_count": 23,
+      "terminal_state_count": 23,
+      "median_fps": 226.82,
+      "mean_fps": 225.34,
+      "stdev_fps": 31.81,
+      "p10_fps": 187.44,
+      "p90_fps": 253.99,
+      "min_fps": 162.77,
+      "max_fps": 265.9,
+      "window_fps": [
+        249.35,
+        162.77,
+        252.67,
+        223.33,
+        230.32,
+        265.9,
+        249.84,
+        190.18,
+        222.4,
+        206.61
+      ]
+    }
+  }
+}
