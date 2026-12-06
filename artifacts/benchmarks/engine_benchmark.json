@@ -1,6 +1,13 @@
 {
-  "timestamp_utc": "2026-12-06T05:26:19.327975+00:00",
+  "timestamp_utc": "2026-12-06T05:44:50.617423+00:00",
   "game_id": "ls20",
+  "mode": "equivalent_action",
+  "controlled_action_cycle": [
+    1,
+    2,
+    3,
+    4
+  ],
   "target_fps": 1500.0,
   "gate_status": "FAIL",
   "environment": {
@@ -15,38 +22,69 @@
       "numpy": "2.5.5"
     }
   },
-  "raw_arcengine": {
-    "windows": 5,
-    "total_steps": 1500,
-    "total_elapsed_seconds": 15.798943,
-    "median_fps": 96.22,
-    "mean_fps": 95.11,
-    "min_fps": 90.45,
-    "max_fps": 99.86,
-    "window_fps": [
-      90.49,
-      90.45,
-      96.22,
-      98.53,
-      99.86
-    ],
-    "init_seconds": 0.018323
-  },
-  "engine_bridge_wrapper": {
-    "windows": 5,
-    "total_steps": 1500,
-    "total_elapsed_seconds": 14.285361,
-    "median_fps": 102.53,
-    "mean_fps": 105.15,
-    "min_fps": 101.43,
-    "max_fps": 110.64,
-    "window_fps": [
-      109.21,
-      110.64,
-      101.93,
-      101.43,
-      102.53
-    ],
-    "init_seconds": 0.162812
+  "results": {
+    "raw_arcengine": {
+      "complete": true,
+      "warmup_steps": 100,
+      "windows": 5,
+      "total_steps": 1500,
+      "total_elapsed_seconds": 1.853427,
+      "init_seconds": 0.038285,
+      "reset_count": 12,
+      "terminal_state_count": 12,
+      "median_fps": 786.38,
+      "mean_fps": 816.73,
+      "min_fps": 744.98,
+      "max_fps": 974.83,
+      "window_fps": [
+        974.83,
+        786.38,
+        744.98,
+        763.53,
+        813.93
+      ]
+    },
+    "arcade_wrapper": {
+      "complete": true,
+      "warmup_steps": 100,
+      "windows": 5,
+      "total_steps": 1500,
+      "total_elapsed_seconds": 1.709391,
+      "init_seconds": 0.141997,
+      "reset_count": 12,
+      "terminal_state_count": 12,
+      "median_fps": 887.44,
+      "mean_fps": 880.18,
+      "min_fps": 803.47,
+      "max_fps": 953.65,
+      "window_fps": [
+        803.47,
+        887.44,
+        865.89,
+        953.65,
+        890.44
+      ]
+    },
+    "engine_bridge": {
+      "complete": true,
+      "warmup_steps": 100,
+      "windows": 5,
+      "total_steps": 1500,
+      "total_elapsed_seconds": 1.784836,
+      "init_seconds": 0.036044,
+      "reset_count": 12,
+      "terminal_state_count": 12,
+      "median_fps": 842.96,
+      "mean_fps": 840.69,
+      "min_fps": 817.71,
+      "max_fps": 864.63,
+      "window_fps": [
+        833.45,
+        817.71,
+        842.96,
+        844.71,
+        864.63
+      ]
+    }
   }
 }

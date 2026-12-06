@@ -148,6 +148,10 @@ class Scorer:
         """Record level progress and total action count for RHAE computation."""
         if win_levels <= 0:
             raise ValueError("win_levels must be positive.")
+        if levels_completed < 0:
+            raise ValueError("levels_completed must be non-negative.")
+        if agent_actions < 0:
+            raise ValueError("agent_actions must be non-negative.")
         self._levels_completed = levels_completed
         self._win_levels = win_levels
         self._agent_actions = agent_actions
