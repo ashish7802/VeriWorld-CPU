@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 
 from veriworld.integrity import AuditViolation
@@ -93,3 +95,35 @@ def test_scorer_invalidates_run_on_evasion_or_audit_violation() -> None:
     m2 = clean_scorer.compute()
     assert m2.integrity_valid is False
     assert m2.experiment_status == "INVALID"
+
+
+def test_scorer_zero_completed_levels_and_invalid_baseline(tmp_path: Path) -> None:
+    """Zero levels -> rhae=0.0; non-positive baseline raises; JSON states stay explicit."""
+    import json
+
+    with pytest.raises(ValueError, match="positive"):
+        Scorer(human_median_actions=0)
+
+    scorer = Scorer(human_median_actions=50)
+    scorer.record_prediction(verified=True, exact_match=False, is_first_seen=True)
+    scorer.record_episode_progress(levels_completed=0, win_levels=4, agent_actions=10)
+    m = scorer.compute(cpu_wall_seconds=0.5)
+    assert m.rhae == 0.0
+    assert m.input_tokens == 0 and m.output_tokens == 0 and m.api_cost_usd == 0.0
+    assert m.experiment_status == "VALID"
+
+    # Verify JSON serialization preserves explicit VALID / INVALID / UNDEFINED states.
+    reports = {
+        "valid": scorer.to_dict(cpu_wall_seconds=0.5),
+        "undefined": Scorer().to_dict(cpu_wall_seconds=0.1),
+    }
+    bad = Scorer()
+    bad.record_prediction(verified=False, exact_match=False, is_first_seen=True)
+    reports["invalid"] = bad.to_dict(cpu_wall_seconds=0.1)
+
+    out = tmp_path / "metrics_samples.json"
+    out.write_text(json.dumps(reports, indent=2), encoding="utf-8")
+    loaded = json.loads(out.read_text(encoding="utf-8"))
+    assert loaded["valid"]["experiment_status"] == "VALID"
+    assert loaded["undefined"]["experiment_status"] == "UNDEFINED"
+    assert loaded["invalid"]["experiment_status"] == "INVALID"

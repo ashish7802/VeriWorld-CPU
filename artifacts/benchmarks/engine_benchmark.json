@@ -1,0 +1,52 @@
+{
+  "timestamp_utc": "2026-12-06T05:26:19.327975+00:00",
+  "game_id": "ls20",
+  "target_fps": 1500.0,
+  "gate_status": "FAIL",
+  "environment": {
+    "python_version": "3.12.10",
+    "os": "Windows-11-10.0.26300-SP0",
+    "machine": "AMD64",
+    "processor": "Intel64 Family 6 Model 142 Stepping 12, GenuineIntel",
+    "cpu_count": 8,
+    "packages": {
+      "arc-agi": "0.9.10",
+      "arcengine": "0.9.3",
+      "numpy": "2.5.5"
+    }
+  },
+  "raw_arcengine": {
+    "windows": 5,
+    "total_steps": 1500,
+    "total_elapsed_seconds": 15.798943,
+    "median_fps": 96.22,
+    "mean_fps": 95.11,
+    "min_fps": 90.45,
+    "max_fps": 99.86,
+    "window_fps": [
+      90.49,
+      90.45,
+      96.22,
+      98.53,
+      99.86
+    ],
+    "init_seconds": 0.018323
+  },
+  "engine_bridge_wrapper": {
+    "windows": 5,
+    "total_steps": 1500,
+    "total_elapsed_seconds": 14.285361,
+    "median_fps": 102.53,
+    "mean_fps": 105.15,
+    "min_fps": 101.43,
+    "max_fps": 110.64,
+    "window_fps": [
+      109.21,
+      110.64,
+      101.93,
+      101.43,
+      102.53
+    ],
+    "init_seconds": 0.162812
+  }
+}

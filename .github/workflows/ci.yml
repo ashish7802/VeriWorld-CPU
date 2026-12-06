@@ -31,5 +31,8 @@ jobs:
       - name: Run Ruff format check
         run: uv run ruff format --check .
 
-      - name: Run pytest suite
-        run: uv run pytest -v tests/test_ledger_ro.py tests/test_zero_evasion.py tests/test_ast_gate.py tests/test_env_bridge.py tests/test_scorer.py
+      - name: Run manual-specified Phase 1 core tests
+        run: uv run pytest -q tests/test_ledger_ro.py tests/test_zero_evasion.py tests/test_ast_gate.py
+
+      - name: Run full Phase 1 verification & adversarial suite
+        run: uv run pytest -v
