@@ -168,10 +168,16 @@ class Scorer:
         if self._win_levels is None:
             if not self._level_rhae_scores:
                 return None
-            return sum(self._level_rhae_scores) / len(self._level_rhae_scores)
+            n = len(self._level_rhae_scores)
+            denom = n * (n + 1) / 2
+            return sum((idx + 1) * s for idx, s in enumerate(self._level_rhae_scores)) / denom
+
+        n = self._win_levels
+        denom = n * (n + 1) / 2
 
         if self._level_rhae_scores:
-            return sum(self._level_rhae_scores) / self._win_levels
+            weighted_sum = sum((idx + 1) * s for idx, s in enumerate(self._level_rhae_scores[:n]))
+            return weighted_sum / denom
 
         if self._levels_completed is None or self._agent_actions is None:
             return None
@@ -183,7 +189,9 @@ class Scorer:
             agent_actions=self._agent_actions,
             cleared=True,
         )
-        return (self._levels_completed * level_score) / self._win_levels
+        cleared = min(self._levels_completed, n)
+        weighted_sum = sum(level * level_score for level in range(1, cleared + 1))
+        return weighted_sum / denom
 
     def compute(self, *, cpu_wall_seconds: float | None = None) -> ExperimentMetrics:
         """Compute all six mandatory metrics and explicit experiment validity."""
