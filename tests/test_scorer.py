@@ -31,7 +31,8 @@ def test_scorer_records_all_six_metrics_and_level_aggregation() -> None:
     scorer.record_prediction(verified=True, exact_match=True, is_first_seen=False)
     scorer.record_prediction(verified=True, exact_match=True, is_first_seen=False)
 
-    # Level 1: 20/20 -> 1.0; Level 2: (20/40)^2 -> 0.25; total across 4 win_levels = 0.3125
+    # Level 1 (weight 1): 20/20 -> 1.0; Level 2 (weight 2): (20/40)^2 -> 0.25
+    # For win_levels=4: denom = 4*5/2 = 10 -> (1*1.0 + 2*0.25) / 10 = 0.15
     scorer.record_level_clear(
         first_hypothesis_correct=True, human_baseline_actions=20, agent_actions=20
     )
@@ -42,7 +43,7 @@ def test_scorer_records_all_six_metrics_and_level_aggregation() -> None:
     scorer.record_episode_progress(levels_completed=2, win_levels=4, agent_actions=60)
 
     metrics = scorer.compute(cpu_wall_seconds=1.25)
-    assert metrics.rhae == pytest.approx(0.3125)
+    assert metrics.rhae == pytest.approx(0.15)
     assert metrics.off_log_exact_acc == pytest.approx(0.5)
     assert metrics.historical_replay_acc == pytest.approx(1.0)
     assert metrics.first_goal_hypothesis_acc == pytest.approx(0.5)
