@@ -1,0 +1,66 @@
+{
+  "timestamp_utc": "2026-12-06T08:03:57.753395+00:00",
+  "workload": "synthetic_12_sprite_64x64_uint8",
+  "manual_reference_target_ms": 1.27,
+  "environment": {
+    "python_version": "3.12.10",
+    "os": "Windows-11-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 142 Stepping 12, GenuineIntel",
+    "cpu_count": 8,
+    "numpy_version": "2.5.5",
+    "scipy_version": "1.18.1"
+  },
+  "benchmarks": {
+    "object_extraction": {
+      "samples": 10,
+      "iters_per_sample": 200,
+      "median_ms": 0.9808,
+      "mean_ms": 1.0153,
+      "stdev_ms": 0.0911,
+      "min_ms": 0.9322,
+      "max_ms": 1.2299
+    },
+    "canonical_hashing_12_sprites": {
+      "samples": 10,
+      "iters_per_sample": 200,
+      "median_ms": 0.0399,
+      "mean_ms": 0.0392,
+      "stdev_ms": 0.0043,
+      "min_ms": 0.0339,
+      "max_ms": 0.0455
+    },
+    "frame_matching_and_diff": {
+      "samples": 10,
+      "iters_per_sample": 200,
+      "median_ms": 2.0738,
+      "mean_ms": 2.0884,
+      "stdev_ms": 0.1029,
+      "min_ms": 1.9549,
+      "max_ms": 2.3043
+    },
+    "delta_serialization": {
+      "samples": 10,
+      "iters_per_sample": 200,
+      "median_ms": 0.0062,
+      "mean_ms": 0.0066,
+      "stdev_ms": 0.0014,
+      "min_ms": 0.0058,
+      "max_ms": 0.0106
+    },
+    "complete_pipeline": {
+      "samples": 10,
+      "iters_per_sample": 200,
+      "median_ms": 2.0584,
+      "mean_ms": 2.101,
+      "stdev_ms": 0.1532,
+      "min_ms": 1.9941,
+      "max_ms": 2.5252
+    }
+  },
+  "sample_serialization": {
+    "json": "{\"step\":14,\"action\":\"ACTION4\",\"level\":0,\"deltas\":[{\"type\":\"spr_ecea3a473bcac999\",\"color\":15,\"effect\":\"move\",\"from\":[50,20],\"to\":[50,22],\"dr\":0,\"dc\":2,\"nbrs_r2\":[]}],\"born\":[],\"gone\":[],\"anim_frames\":1}",
+    "byte_length": 201,
+    "regex_tokens": 110,
+    "char4_tokens": 51
+  }
+}
