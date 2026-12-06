@@ -146,6 +146,9 @@ def test_ledger_schema_matches_manual(tmp_path: Path) -> None:
             "created_step",
         }.issubset(cols("rule_versions"))
 
+        events_info = {
+            row["name"]: row for row in conn.execute("PRAGMA table_info(events)").fetchall()
+        }
         assert {
             "step_idx",
             "regime_id",
@@ -153,13 +156,15 @@ def test_ledger_schema_matches_manual(tmp_path: Path) -> None:
             "action_id",
             "click_x",
             "click_y",
-            "prev_grid_blob",
-            "pred_grid_blob",
-            "next_grid_blob",
-            "animation_count",
-            "pred_hash",
-            "actual_hash",
+            "prev_grid_4bit",
+            "pred_grid_4bit",
+            "next_grid_4bit",
+            "anim_frame_count",
+            "pred_sha256",
+            "actual_sha256",
             "exact_match",
             "is_first_seen",
             "done_flag",
-        }.issubset(cols("events"))
+        } == set(events_info.keys())
+        assert events_info["step_idx"]["pk"] == 1
+        assert events_info["step_idx"]["type"].upper() == "INTEGER"
