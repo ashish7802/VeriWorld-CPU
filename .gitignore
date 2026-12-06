@@ -17,6 +17,8 @@ environment_files/
 *.sqlite-shm
 *.sqlite-wal
 *.db
+runs/
+workspace/
 
 # Caches & IDE
 .pytest_cache/

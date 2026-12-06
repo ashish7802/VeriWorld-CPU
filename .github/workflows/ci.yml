@@ -32,4 +32,4 @@ jobs:
         run: uv run ruff format --check .
 
       - name: Run pytest suite
-        run: uv run pytest -v tests/test_ledger_ro.py tests/test_zero_evasion.py tests/test_ast_gate.py tests/test_env_bridge.py tests/test_scorer.py
+        run: uv run pytest -v

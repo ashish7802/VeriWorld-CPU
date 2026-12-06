@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VeriWorld-CPU Replay Explorer</title>
+  <style>
+    body { margin: 0; background: #0b1020; color: #e8eefc; font-family: system-ui, sans-serif; }
+    main { display: grid; grid-template-columns: 1fr 1fr 320px; gap: 16px; padding: 16px; }
+    canvas { width: 100%; aspect-ratio: 1; image-rendering: pixelated; background: #111; }
+    section { background: #151d32; border-radius: 10px; padding: 12px; }
+    pre { white-space: pre-wrap; word-break: break-word; }
+  </style>
+</head>
+<body>
+  <main>
+    <section><h2>Actual</h2><canvas id="actual" width="64" height="64"></canvas></section>
+    <section><h2>Predicted / Diff</h2><canvas id="predicted" width="64" height="64"></canvas></section>
+    <section><h2>World-Model Diff</h2><pre id="diff">No replay loaded.</pre></section>
+  </main>
+  <script>
+    const palette = ["#000","#0074d9","#ff4136","#2ecc40","#ffdc00","#b10dc9","#7fdbff","#85144b","#ff851b","#39cccc","#01ff70","#ffb6c1","#aaaaaa","#111111","#ddd","#8b4513"];
+    const draw = (canvas, grid) => {
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0,0,64,64);
+      for (let r=0;r<64;r++) for(let c=0;c<64;c++) {
+        ctx.fillStyle = palette[grid ? grid[r*64+c] : 0];
+        ctx.fillRect(c,r,1,1);
+      }
+    };
+    draw(document.querySelector("#actual"), null);
+    draw(document.querySelector("#predicted"), null);
+  </script>
+</body>
+</html>
