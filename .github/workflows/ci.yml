@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  quality-and-tests:
+  core-and-unit-tests:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -31,5 +31,44 @@ jobs:
       - name: Run Ruff format check
         run: uv run ruff format --check .
 
-      - name: Run pytest suite
-        run: uv run pytest -v tests/test_ledger_ro.py tests/test_zero_evasion.py tests/test_ast_gate.py tests/test_env_bridge.py tests/test_scorer.py
+      - name: Run manual-specified Phase 1 core tests
+        run: uv run pytest -q tests/test_ledger_ro.py tests/test_zero_evasion.py tests/test_ast_gate.py
+
+      - name: Run unit and adversarial suite (excluding downloaded-env tests)
+        run: uv run pytest -v --ignore=tests/test_e2e_engine_to_ledger.py -k "not test_offline_ls20_smoke_when_cached"
+
+  real-engine-e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up uv and Python 3.12
+        uses: astral-sh/setup-uv@v10.4.0
+        with:
+          python-version: "3.12"
+          enable-cache: true
+
+      - name: Install dependencies from lockfile
+        run: uv sync --locked
+
+      - name: Provision official ls20 environment and verify offline mode
+        run: |
+          uv run python -c "
+          import hashlib, pathlib, arc_agi
+          arc = arc_agi.Arcade()
+          env = arc.make('ls20')
+          assert env is not None, 'Failed to provision ls20'
+          ls20_files = sorted(pathlib.Path('environment_files/ls20').rglob('ls20.py'))
+          assert ls20_files, 'ls20.py missing after provisioning'
+          sha = hashlib.sha256(ls20_files[-1].read_bytes()).hexdigest()
+          print('Provisioned:', ls20_files[-1], 'sha256:', sha)
+          offline_arc = arc_agi.Arcade(operation_mode=arc_agi.OperationMode.OFFLINE)
+          offline_env = offline_arc.make('ls20')
+          obs = offline_env.reset()
+          assert obs is not None and len(obs.frame) >= 1
+          print('Offline verification OK: levels=', obs.win_levels)
+          "
+
+      - name: Run real-engine 15-step E2E integration tests
+        run: uv run pytest -v tests/test_e2e_engine_to_ledger.py tests/test_env_bridge.py -k "test_e2e_headless_engine_to_readonly_ledger or test_offline_ls20_smoke_when_cached"

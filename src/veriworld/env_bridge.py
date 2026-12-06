@@ -82,6 +82,8 @@ class EngineBridge:
         self.ledger = ledger
         self._regime_id = regime_id
         self._step_idx = 0
+        self._episode_idx = 0
+        self._has_reset = False
         self._available_actions: list[int] = []
         self._current_grid: np.ndarray | None = None
         self._seen_transitions: set[tuple[str, int, tuple[int, int] | None]] = set()
@@ -107,21 +109,35 @@ class EngineBridge:
         """Return a copy of the currently legal action IDs."""
         return list(self._available_actions)
 
+    @property
+    def episode_idx(self) -> int:
+        """Return the current 1-based episode index (0 before first reset)."""
+        return self._episode_idx
+
     def reset(self) -> StepRecord:
-        """Reset the environment and return the initial structured StepRecord."""
+        """Reset the environment and return the initial structured StepRecord.
+
+        Note:
+            Initial reset sets step_idx=0. Subsequent resets (new episodes)
+            preserve the monotonic ledger step_idx so recorded events never
+            collide on the SQLite PRIMARY KEY or lose prior episode history.
+        """
         obs = self._env.reset()
         if obs is None:
             raise RuntimeError("Environment reset() returned None.")
 
         frames = _extract_frames(obs)
         settled = frames[-1]
-        self._step_idx = 0
+        if not self._has_reset:
+            self._step_idx = 0
+            self._has_reset = True
+        self._episode_idx += 1
         self._current_grid = settled
         self._available_actions = [int(a) for a in obs.available_actions]
         state_name = obs.state.name if hasattr(obs.state, "name") else str(obs.state)
 
         return StepRecord(
-            step_idx=0,
+            step_idx=self._step_idx,
             action_id=int(GameAction.RESET.value),
             click_xy=None,
             animation_frames=frames,

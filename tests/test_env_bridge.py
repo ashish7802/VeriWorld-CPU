@@ -112,11 +112,11 @@ def test_bridge_preserves_animation_frames_and_converts_click_coords(tmp_path: P
 
         # Verify event was recorded in SQLite ledger.
         rows = ledger.connection.execute(
-            "SELECT click_x, click_y, animation_count, exact_match FROM events ORDER BY event_id"
+            "SELECT click_x, click_y, anim_frame_count, exact_match FROM events ORDER BY step_idx"
         ).fetchall()
         assert len(rows) == 2
         assert (rows[0]["click_x"], rows[0]["click_y"]) == (34, 12)
-        assert rows[0]["animation_count"] == 3
+        assert rows[0]["anim_frame_count"] == 3
         assert rows[0]["exact_match"] == 1
 
 
