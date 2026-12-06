@@ -1,0 +1,74 @@
+=== RAW ARCENGINE (300 steps) ===
+         999514 function calls (999034 primitive calls) in 2.981 seconds
+
+   Ordered by: cumulative time
+   List reduced from 314 to 15 due to restriction <15>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.026    0.026    2.981    2.981 C:\Users\kelvy\Documents\ReseachingAI\scripts\benchmark_engine.py:93(benchmark_raw_arcengine)
+      351    0.017    0.000    2.590    0.007 C:\Users\kelvy\Documents\ReseachingAI\.venv\Lib\site-packages\arcengine\base_game.py:188(perform_action)
+      381    0.011    0.000    2.185    0.006 C:\Users\kelvy\Documents\ReseachingAI\.venv\Lib\site-packages\arcengine\camera.py:270(render)
+      381    1.224    0.003    2.116    0.006 C:\Users\kelvy\Documents\ReseachingAI\.venv\Lib\site-packages\arcengine\camera.py:214(_raw_render)
+     3758    0.057    0.000    0.368    0.000 C:\Users\kelvy\Documents\ReseachingAI\.venv\Lib\site-packages\arcengine\sprites.py:157(clone)
+    47633    0.098    0.000    0.322    0.000 C:\Users\kelvy\Documents\ReseachingAI\.venv\Lib\site-packages\arcengine\sprites.py:456(render)
+       27    0.010    0.000    0.316    0.012 C:\Users\kelvy\Documents\ReseachingAI\.venv\Lib\site-packages\arcengine\level.py:243(clone)
+     3794    0.066    0.000    0.268    0.000 C:\Users\kelvy\Documents\ReseachingAI\.venv\Lib\site-packages\arcengine\sprites.py:92(__init__)
+   285759    0.241    0.000    0.241    0.000 {built-in method builtins.max}
+      383    0.065    0.000    0.204    0.001 {built-in method builtins.sorted}
+        1    0.000    0.000    0.194    0.194 C:\Users\kelvy\Documents\ReseachingAI\environment_files\ls20\9607627b\ls20.py:1766(__init__)
+        1    0.000    0.000    0.194    0.194 C:\Users\kelvy\Documents\ReseachingAI\.venv\Lib\site-packages\arcengine\base_game.py:47(__init__)
+      703    0.010    0.000    0.149    0.000 C:\Users\kelvy\Documents\ReseachingAI\.venv\Lib\site-packages\pydantic\main.py:270(__init__)
+    51405    0.141    0.000    0.141    0.000 {method 'copy' of 'numpy.ndarray' objects}
+      703    0.127    0.000    0.139    0.000 {method 'validate_python' of 'pydantic_core._pydantic_core.SchemaValidator' objects}
+
+
+
+=== ARCADE WRAPPER (300 steps) ===
+         1062477 function calls (1060433 primitive calls) in 2.730 seconds
+
+   Ordered by: cumulative time
+   List reduced from 495 to 15 due to restriction <15>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.006    0.006    2.730    2.730 C:\Users\kelvy\Documents\ReseachingAI\scripts\benchmark_engine.py:160(benchmark_arcade_wrapper)
+      352    0.014    0.000    2.270    0.006 C:\Users\kelvy\Documents\ReseachingAI\.venv\Lib\site-packages\arcengine\base_game.py:188(perform_action)
+      348    0.022    0.000    2.150    0.006 C:\Users\kelvy\Documents\ReseachingAI\.venv\Lib\site-packages\arc_agi\local_wrapper.py:211(step)
+      382    0.010    0.000    1.959    0.005 C:\Users\kelvy\Documents\ReseachingAI\.venv\Lib\site-packages\arcengine\camera.py:270(render)
+      382    1.113    0.003    1.896    0.005 C:\Users\kelvy\Documents\ReseachingAI\.venv\Lib\site-packages\arcengine\camera.py:214(_raw_render)
+        1    0.000    0.000    0.364    0.364 C:\Users\kelvy\Documents\ReseachingAI\.venv\Lib\site-packages\arc_agi\base.py:583(make)
+        1    0.000    0.000    0.361    0.361 C:\Users\kelvy\Documents\ReseachingAI\.venv\Lib\site-packages\arc_agi\base.py:661(_find_local_game)
+        1    0.000    0.000    0.361    0.361 C:\Users\kelvy\Documents\ReseachingAI\.venv\Lib\site-packages\arc_agi\base.py:753(_create_wrapper)
+        1    0.000    0.000    0.360    0.360 C:\Users\kelvy\Documents\ReseachingAI\.venv\Lib\site-packages\arc_agi\local_wrapper.py:27(__init__)
+     4634    0.041    0.000    0.287    0.000 C:\Users\kelvy\Documents\ReseachingAI\.venv\Lib\site-packages\arcengine\sprites.py:157(clone)
+    47760    0.086    0.000    0.281    0.000 C:\Users\kelvy\Documents\ReseachingAI\.venv\Lib\site-packages\arcengine\sprites.py:456(render)
+       35    0.008    0.000    0.275    0.008 C:\Users\kelvy\Documents\ReseachingAI\.venv\Lib\site-packages\arcengine\level.py:243(clone)
+        1    0.000    0.000    0.274    0.274 C:\Users\kelvy\Documents\ReseachingAI\.venv\Lib\site-packages\arc_agi\local_wrapper.py:83(_load_game_class)
+   286511    0.216    0.000    0.216    0.000 {built-in method builtins.max}
+     4670    0.054    0.000    0.215    0.000 C:\Users\kelvy\Documents\ReseachingAI\.venv\Lib\site-packages\arcengine\sprites.py:92(__init__)
+
+
+
+=== ENGINE BRIDGE (300 steps) ===
+         1072986 function calls (1070603 primitive calls) in 2.818 seconds
+
+   Ordered by: cumulative time
+   List reduced from 417 to 15 due to restriction <15>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.004    0.004    2.818    2.818 C:\Users\kelvy\Documents\ReseachingAI\scripts\benchmark_engine.py:212(benchmark_engine_bridge)
+      348    0.018    0.000    2.253    0.006 C:\Users\kelvy\Documents\ReseachingAI\src\veriworld\env_bridge.py:152(step)
+      352    0.014    0.000    2.206    0.006 C:\Users\kelvy\Documents\ReseachingAI\.venv\Lib\site-packages\arcengine\base_game.py:188(perform_action)
+      348    0.011    0.000    2.053    0.006 C:\Users\kelvy\Documents\ReseachingAI\.venv\Lib\site-packages\arc_agi\local_wrapper.py:211(step)
+      382    0.010    0.000    1.847    0.005 C:\Users\kelvy\Documents\ReseachingAI\.venv\Lib\site-packages\arcengine\camera.py:270(render)
+      382    1.006    0.003    1.787    0.005 C:\Users\kelvy\Documents\ReseachingAI\.venv\Lib\site-packages\arcengine\camera.py:214(_raw_render)
+       35    0.010    0.000    0.427    0.012 C:\Users\kelvy\Documents\ReseachingAI\.venv\Lib\site-packages\arcengine\level.py:243(clone)
+     3886    0.046    0.000    0.389    0.000 C:\Users\kelvy\Documents\ReseachingAI\.venv\Lib\site-packages\arcengine\sprites.py:157(clone)
+        1    0.000    0.000    0.346    0.346 C:\Users\kelvy\Documents\ReseachingAI\.venv\Lib\site-packages\arc_agi\base.py:583(make)
+        1    0.000    0.000    0.345    0.345 C:\Users\kelvy\Documents\ReseachingAI\.venv\Lib\site-packages\arc_agi\base.py:661(_find_local_game)
+        1    0.000    0.000    0.345    0.345 C:\Users\kelvy\Documents\ReseachingAI\.venv\Lib\site-packages\arc_agi\base.py:753(_create_wrapper)
+        1    0.000    0.000    0.345    0.345 C:\Users\kelvy\Documents\ReseachingAI\.venv\Lib\site-packages\arc_agi\local_wrapper.py:27(__init__)
+     3886    0.052    0.000    0.309    0.000 C:\Users\kelvy\Documents\ReseachingAI\.venv\Lib\site-packages\arcengine\sprites.py:92(__init__)
+    47760    0.086    0.000    0.275    0.000 C:\Users\kelvy\Documents\ReseachingAI\.venv\Lib\site-packages\arcengine\sprites.py:456(render)
+        1    0.000    0.000    0.244    0.244 C:\Users\kelvy\Documents\ReseachingAI\.venv\Lib\site-packages\arc_agi\local_wrapper.py:83(_load_game_class)
+
+

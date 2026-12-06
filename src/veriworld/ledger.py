@@ -67,12 +67,17 @@ END;
 """
 
 
+def _pack_validated_grid(grid: np.ndarray) -> bytes:
+    """Pack an already-validated (64, 64) uint8 [0, 15] grid into 2,048 bytes."""
+    flat = grid.reshape(-1)
+    packed = ((flat[0::2] & 0x0F) << 4) | (flat[1::2] & 0x0F)
+    return packed.astype(np.uint8).tobytes()
+
+
 def pack_grid(grid: np.ndarray) -> bytes:
     """Losslessly pack a 64x64 uint8 (0-15) grid into exactly 2,048 bytes."""
     validated = validate_prediction(grid)
-    flat = validated.reshape(-1)
-    packed = ((flat[0::2] & 0x0F) << 4) | (flat[1::2] & 0x0F)
-    return packed.astype(np.uint8).tobytes()
+    return _pack_validated_grid(validated)
 
 
 def unpack_grid(blob: bytes) -> np.ndarray:
@@ -84,6 +89,11 @@ def unpack_grid(blob: bytes) -> np.ndarray:
     out[0::2] = (raw >> 4) & 0x0F
     out[1::2] = raw & 0x0F
     return out.reshape((GRID_HEIGHT, GRID_WIDTH))
+
+
+def hash_grid_validated(grid: np.ndarray) -> str:
+    """Return SHA-256 hex digest for an already-validated (64, 64) uint8 [0, 15] grid."""
+    return hashlib.sha256(_pack_validated_grid(grid)).hexdigest()
 
 
 def hash_grid(grid: np.ndarray) -> str:

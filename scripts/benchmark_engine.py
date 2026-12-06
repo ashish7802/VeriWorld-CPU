@@ -56,6 +56,18 @@ def _pick_controlled_action(available: list[int], step_index: int) -> GameAction
     return {int(a.value): a for a in GameAction}[first]
 
 
+def _percentile(sorted_vals: list[float], pct: float) -> float:
+    if not sorted_vals:
+        return 0.0
+    if len(sorted_vals) == 1:
+        return sorted_vals[0]
+    pos = (len(sorted_vals) - 1) * pct
+    lo = int(pos)
+    hi = min(lo + 1, len(sorted_vals) - 1)
+    frac = pos - lo
+    return sorted_vals[lo] * (1.0 - frac) + sorted_vals[hi] * frac
+
+
 def _summarize_windows(
     fps_values: list[float],
     *,
@@ -73,6 +85,7 @@ def _summarize_windows(
         and total_steps == expected_windows * expected_steps_per_window
         and total_sec > 0
     )
+    sorted_fps = sorted(fps_values)
     return {
         "complete": complete,
         "warmup_steps": warmup_steps,
@@ -84,6 +97,9 @@ def _summarize_windows(
         "terminal_state_count": terminal_state_count,
         "median_fps": round(statistics.median(fps_values), 2) if fps_values else 0.0,
         "mean_fps": round(statistics.mean(fps_values), 2) if fps_values else 0.0,
+        "stdev_fps": round(statistics.stdev(fps_values), 2) if len(fps_values) > 1 else 0.0,
+        "p10_fps": round(_percentile(sorted_fps, 0.10), 2),
+        "p90_fps": round(_percentile(sorted_fps, 0.90), 2),
         "min_fps": round(min(fps_values), 2) if fps_values else 0.0,
         "max_fps": round(max(fps_values), 2) if fps_values else 0.0,
         "window_fps": [round(v, 2) for v in fps_values],
@@ -268,7 +284,7 @@ def run_benchmark(
     *,
     mode: str = "equivalent_action",
     warmup_steps: int = 100,
-    windows: int = 5,
+    windows: int = 10,
     steps_per_window: int = 300,
     output_path: Path = Path("artifacts/benchmarks/engine_benchmark.json"),
 ) -> dict[str, object]:
@@ -333,7 +349,7 @@ def main() -> None:
     )
     parser.add_argument("--game", default="ls20")
     parser.add_argument("--warmup", type=int, default=100)
-    parser.add_argument("--windows", type=int, default=5)
+    parser.add_argument("--windows", type=int, default=10)
     parser.add_argument("--steps-per-window", type=int, default=300)
     parser.add_argument("--output", default="artifacts/benchmarks/engine_benchmark.json")
     args = parser.parse_args()

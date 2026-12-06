@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "status": "NOT RUN",
+  "allowed_statuses": [
+    "NOT RUN",
+    "RUNNING",
+    "PASS",
+    "FAIL"
+  ],
+  "target_fps": 1500.0,
+  "git_branch": null,
+  "git_commit_sha": null,
+  "phase0_checks": {
+    "linux_distro": null,
+    "kernel_version": null,
+    "python_version": null,
+    "uv_version": null,
+    "zram_active": null,
+    "zram_size": null,
+    "idle_available_ram_gb": null,
+    "ls20_cached_offline": null
+  },
+  "benchmark_command": "uv run python -m scripts.benchmark_engine --mode equivalent_action --game ls20 --warmup 100 --windows 10 --steps-per-window 300",
+  "results": {
+    "raw_arcengine": null,
+    "arcade_wrapper": null,
+    "engine_bridge": null
+  },
+  "notes": "Template only. Populate strictly from native Linux execution output."
+}

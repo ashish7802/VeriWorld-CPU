@@ -1,0 +1,93 @@
+{
+  "cprofile_runs": {
+    "raw_arcengine": {
+      "complete": true,
+      "warmup_steps": 50,
+      "windows": 1,
+      "total_steps": 300,
+      "total_elapsed_seconds": 1.926603,
+      "init_seconds": 0.316389,
+      "reset_count": 2,
+      "terminal_state_count": 2,
+      "median_fps": 155.71,
+      "mean_fps": 155.71,
+      "min_fps": 155.71,
+      "max_fps": 155.71,
+      "window_fps": [
+        155.71
+      ]
+    },
+    "arcade_wrapper": {
+      "complete": true,
+      "warmup_steps": 50,
+      "windows": 1,
+      "total_steps": 300,
+      "total_elapsed_seconds": 1.979208,
+      "init_seconds": 0.477273,
+      "reset_count": 2,
+      "terminal_state_count": 2,
+      "median_fps": 151.58,
+      "mean_fps": 151.58,
+      "min_fps": 151.58,
+      "max_fps": 151.58,
+      "window_fps": [
+        151.58
+      ]
+    },
+    "engine_bridge": {
+      "complete": true,
+      "warmup_steps": 50,
+      "windows": 1,
+      "total_steps": 300,
+      "total_elapsed_seconds": 1.772744,
+      "init_seconds": 0.502142,
+      "reset_count": 2,
+      "terminal_state_count": 2,
+      "median_fps": 169.23,
+      "mean_fps": 169.23,
+      "min_fps": 169.23,
+      "max_fps": 169.23,
+      "window_fps": [
+        169.23
+      ]
+    },
+    "engine_bridge_with_ledger_300_steps_sec": 3.096578
+  },
+  "tracemalloc_100_steps": {
+    "raw_arcengine": {
+      "current_bytes": 681320,
+      "peak_bytes": 1160350
+    },
+    "engine_bridge": {
+      "current_bytes": 683440,
+      "peak_bytes": 1041444
+    }
+  },
+  "microbenchmarks": {
+    "validate_prediction": {
+      "iterations": 2000,
+      "total_seconds": 0.039985,
+      "us_per_op": 19.99
+    },
+    "coerce_frame_uint8_from_int8": {
+      "iterations": 2000,
+      "total_seconds": 0.061573,
+      "us_per_op": 30.79
+    },
+    "pack_grid": {
+      "iterations": 2000,
+      "total_seconds": 0.200989,
+      "us_per_op": 100.49
+    },
+    "unpack_grid": {
+      "iterations": 2000,
+      "total_seconds": 0.099951,
+      "us_per_op": 49.98
+    },
+    "hash_grid": {
+      "iterations": 2000,
+      "total_seconds": 0.169777,
+      "us_per_op": 84.89
+    }
+  }
+}

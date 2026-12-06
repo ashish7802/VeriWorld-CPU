@@ -12,7 +12,7 @@ import numpy as np
 from arcengine import GameAction, GameState
 
 from veriworld.integrity import GRID_HEIGHT, GRID_WIDTH, validate_prediction
-from veriworld.ledger import Ledger, hash_grid
+from veriworld.ledger import Ledger, hash_grid_validated
 
 
 @dataclass(frozen=True, slots=True)
@@ -86,6 +86,7 @@ class EngineBridge:
         self._has_reset = False
         self._available_actions: list[int] = []
         self._current_grid: np.ndarray | None = None
+        self._current_grid_hash: str | None = None
         self._seen_transitions: set[tuple[str, int, tuple[int, int] | None]] = set()
 
         if env is not None:
@@ -133,6 +134,8 @@ class EngineBridge:
             self._has_reset = True
         self._episode_idx += 1
         self._current_grid = settled
+        actual_hash = hash_grid_validated(settled)
+        self._current_grid_hash = actual_hash
         self._available_actions = [int(a) for a in obs.available_actions]
         state_name = obs.state.name if hasattr(obs.state, "name") else str(obs.state)
 
@@ -146,7 +149,7 @@ class EngineBridge:
             win_levels=int(obs.win_levels),
             state_name=state_name,
             available_actions=list(self._available_actions),
-            actual_hash=hash_grid(settled),
+            actual_hash=actual_hash,
         )
 
     def step(
@@ -184,6 +187,7 @@ class EngineBridge:
             click_xy = (col, row)
 
         prev_grid = self._current_grid
+        prev_hash = self._current_grid_hash or hash_grid_validated(prev_grid)
         obs = self._env.step(game_action, data=data)
         if obs is None:
             raise RuntimeError(f"Environment step({game_action.name}) returned None.")
@@ -195,11 +199,11 @@ class EngineBridge:
         self._available_actions = [int(a) for a in obs.available_actions]
         state_name = obs.state.name if hasattr(obs.state, "name") else str(obs.state)
 
-        pred_hash = hash_grid(validated_pred)
-        actual_hash = hash_grid(settled)
+        pred_hash = hash_grid_validated(validated_pred)
+        actual_hash = hash_grid_validated(settled)
+        self._current_grid_hash = actual_hash
         exact_match = pred_hash == actual_hash
 
-        prev_hash = hash_grid(prev_grid)
         transition_key = (prev_hash, action_id, click_xy)
         is_first_seen = transition_key not in self._seen_transitions
         self._seen_transitions.add(transition_key)
